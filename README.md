@@ -75,15 +75,16 @@ npm install
 
 3. Create a `.env` file and add:
 
-PORT=5000
+PORT=5002
 MONGO_URI=your_mongodb_connection_string
+ADMIN_SIGNUP_SECRET=your_admin_key
 
 4. Start the server
 
 npm run dev
 
 Server will run at:
-http://localhost:5000
+http://localhost:5002
 
 ---
 
@@ -210,7 +211,7 @@ Financial records and users are stored in separate collections.
 
 ## Submission
 
-* GitHub Repository: add your link here
+* GitHub Repository: https://github.com/Abhi-7-github/FINO_Backend.git
 
 ---
 

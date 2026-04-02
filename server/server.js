@@ -4,7 +4,7 @@ const app = require('./app');
 
 dotenv.config();
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5002;
 const MONGODB_URI = process.env.mongodb_uri;
 
 const startServer = async () => {
