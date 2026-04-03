@@ -13,7 +13,14 @@ const createRecord = asyncHandler(async (req, res) => {
 });
 
 const getRecords = asyncHandler(async (req, res) => {
-  const records = await recordService.getRecords(req.query);
+  const role = req.user?.role;
+  const requestedUserId = req.query?.userId;
+  const allowUserOverride = requestedUserId && (role === 'admin' || role === 'analyst');
+
+  const records = await recordService.getRecords({
+    ...req.query,
+    userId: allowUserOverride ? requestedUserId : req.user?._id,
+  });
   return sendSuccess(res, 200, 'Records fetched successfully', records);
 });
 

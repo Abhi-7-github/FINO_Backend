@@ -1,17 +1,75 @@
+const mongoose = require('mongoose');
 const FinancialRecord = require('../models/FinancialRecord');
 
-const buildDateFilter = (query) => {
+const getSingleQueryValue = (value) => {
+  if (Array.isArray(value)) {
+    return value[0];
+  }
+
+  return value;
+};
+
+const toObjectId = (value) => {
+  const singleValue = getSingleQueryValue(value);
+
+  if (!singleValue) {
+    return undefined;
+  }
+
+  if (singleValue instanceof mongoose.Types.ObjectId) {
+    return singleValue;
+  }
+
+  if (!mongoose.Types.ObjectId.isValid(singleValue)) {
+    const error = new Error('Invalid userId');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  return new mongoose.Types.ObjectId(singleValue);
+};
+
+const toValidDate = (value, fieldName) => {
+  const singleValue = getSingleQueryValue(value);
+
+  if (singleValue === undefined || singleValue === null) {
+    return undefined;
+  }
+
+  if (typeof singleValue === 'string' && singleValue.trim() === '') {
+    return undefined;
+  }
+
+  const date = new Date(singleValue);
+
+  if (Number.isNaN(date.getTime())) {
+    const error = new Error(`Invalid ${fieldName}`);
+    error.statusCode = 400;
+    throw error;
+  }
+
+  return date;
+};
+
+const buildMatch = (query) => {
   const match = {};
 
-  if (query.startDate || query.endDate) {
+  if (query.userId) {
+    match.userId = toObjectId(query.userId);
+  }
+
+  const startDate = toValidDate(query.startDate, 'startDate');
+  const endDate = toValidDate(query.endDate, 'endDate');
+
+  if (startDate || endDate) {
     match.date = {};
 
-    if (query.startDate) {
-      match.date.$gte = new Date(query.startDate);
+    if (startDate) {
+      match.date.$gte = startDate;
     }
 
-    if (query.endDate) {
-      match.date.$lte = new Date(query.endDate);
+    if (endDate) {
+      match.date.$lte = endDate;
     }
   }
 
@@ -19,7 +77,7 @@ const buildDateFilter = (query) => {
 };
 
 const getSummary = async (query) => {
-  const match = buildDateFilter(query);
+  const match = buildMatch(query);
 
   const [result] = await FinancialRecord.aggregate([
     { $match: match },
@@ -51,7 +109,7 @@ const getSummary = async (query) => {
 };
 
 const getCategorySummary = async (query) => {
-  const match = buildDateFilter(query);
+  const match = buildMatch(query);
 
   return FinancialRecord.aggregate([
     { $match: match },
@@ -84,7 +142,7 @@ const getCategorySummary = async (query) => {
 };
 
 const getMonthlyTrends = async (query) => {
-  const match = buildDateFilter(query);
+  const match = buildMatch(query);
 
   return FinancialRecord.aggregate([
     { $match: match },

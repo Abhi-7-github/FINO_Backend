@@ -67,7 +67,7 @@ The project is organized to keep responsibilities separate:
 1. Clone the repository
 
 git clone https://github.com/Abhi-7-github/FINO_Backend.git
-cd server
+cd FINO_Backend/server
 
 2. Install dependencies
 
@@ -76,7 +76,8 @@ npm install
 3. Create a `.env` file and add:
 
 PORT=5002
-MONGO_URI=your_mongodb_connection_string
+mongodb_uri=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret
 ADMIN_SIGNUP_SECRET=your_admin_key
 
 4. Start the server
@@ -90,34 +91,53 @@ http://localhost:5002
 
 ## API Endpoints
 
+Base URL (local):
+http://localhost:5002
+
+All protected endpoints require:
+Authorization: Bearer <JWT>
+
+All API routes are prefixed with:
+/api
+
+---
+
+### Auth
+
+POST /api/auth/signup
+Signup (supports role; admin role requires ADMIN_SIGNUP_SECRET)
+
+POST /api/auth/login
+Login
+
 ### User Management (Admin only)
 
-POST /users
+POST /api/users
 Create a new user
 
-GET /users
+GET /api/users
 Get all users
 
-PATCH /users/
+PATCH /api/users/:id
 Update user role or status
 
-DELETE /users/
+DELETE /api/users/:id
 Delete a user
 
 ---
 
 ### Financial Records
 
-POST /records
+POST /api/records
 Create a record (Admin)
 
-GET /records
+GET /api/records
 Get records (Analyst, Admin)
 
-PATCH /records/
+PATCH /api/records/:id
 Update a record (Admin)
 
-DELETE /records/
+DELETE /api/records/:id
 Delete a record (Admin)
 
 ---
@@ -126,20 +146,27 @@ Delete a record (Admin)
 
 Records can be filtered using query parameters:
 
-/records?type=income&category=food&startDate=2026-01-01&endDate=2026-12-31
+/api/records?userId=<USER_ID>&type=income&category=food&startDate=2026-01-01&endDate=2026-12-31
+
+To fetch records for a specific person, pass their id:
+/api/records?userId=<USER_ID>
 
 ---
 
 ### Dashboard APIs
 
-GET /dashboard/summary
+GET /api/dashboard/summary
 Returns total income, total expenses, and net balance
 
-GET /dashboard/category-summary
+GET /api/dashboard/category-summary
 Returns totals grouped by category
 
-GET /dashboard/monthly-trends
+GET /api/dashboard/monthly-trends
 Returns data grouped by month
+
+Dashboard endpoints also support:
+- userId (admin/analyst only): /api/dashboard/summary?userId=<USER_ID>
+- startDate/endDate: /api/dashboard/summary?startDate=2026-01-01&endDate=2026-12-31
 
 ---
 

@@ -1,4 +1,59 @@
+const mongoose = require('mongoose');
 const FinancialRecord = require('../models/FinancialRecord');
+
+const getSingleQueryValue = (value) => {
+  if (Array.isArray(value)) {
+    return value[0];
+  }
+
+  return value;
+};
+
+const toObjectId = (value) => {
+  const singleValue = getSingleQueryValue(value);
+
+  if (singleValue === undefined || singleValue === null) {
+    return undefined;
+  }
+
+  if (typeof singleValue === 'string' && singleValue.trim() === '') {
+    return undefined;
+  }
+
+  if (singleValue instanceof mongoose.Types.ObjectId) {
+    return singleValue;
+  }
+
+  if (!mongoose.Types.ObjectId.isValid(singleValue)) {
+    const error = new Error('Invalid userId');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  return new mongoose.Types.ObjectId(singleValue);
+};
+
+const toValidDate = (value, fieldName) => {
+  const singleValue = getSingleQueryValue(value);
+
+  if (singleValue === undefined || singleValue === null) {
+    return undefined;
+  }
+
+  if (typeof singleValue === 'string' && singleValue.trim() === '') {
+    return undefined;
+  }
+
+  const date = new Date(singleValue);
+
+  if (Number.isNaN(date.getTime())) {
+    const error = new Error(`Invalid ${fieldName}`);
+    error.statusCode = 400;
+    throw error;
+  }
+
+  return date;
+};
 
 const buildRecordFilters = (query) => {
   const filters = {};
@@ -12,18 +67,24 @@ const buildRecordFilters = (query) => {
   }
 
   if (query.userId) {
-    filters.userId = query.userId;
+    const userId = toObjectId(query.userId);
+    if (userId) {
+      filters.userId = userId;
+    }
   }
 
-  if (query.startDate || query.endDate) {
+  const startDate = toValidDate(query.startDate, 'startDate');
+  const endDate = toValidDate(query.endDate, 'endDate');
+
+  if (startDate || endDate) {
     filters.date = {};
 
-    if (query.startDate) {
-      filters.date.$gte = new Date(query.startDate);
+    if (startDate) {
+      filters.date.$gte = startDate;
     }
 
-    if (query.endDate) {
-      filters.date.$lte = new Date(query.endDate);
+    if (endDate) {
+      filters.date.$lte = endDate;
     }
   }
 
